@@ -35,6 +35,16 @@
 <section class="page active" data-page="home">
 
   <div class="hero">
+    <!-- Hero background slideshow -->
+    <div class="hero-slides" aria-hidden="true">
+        <div class="hero-slide slide-1 active"></div>
+        <div class="hero-slide slide-2"></div>
+        <div class="hero-slide slide-3"></div>
+        <div class="hero-slide slide-4"></div>
+    </div>
+
+    <!-- Dark overlay for text readability -->
+    <div class="hero-overlay" aria-hidden="true"></div>
     <div class="hero-inner">
       <div class="hero-badge">
         <img src="image/logo.webp"alt="LASTFADAN crest">
@@ -825,8 +835,51 @@ contactForm.addEventListener('submit', async (event)=>{
 });
 
 /* =========================================================
+   HERO BACKGROUND SLIDESHOW
+   ========================================================= */
+
+const heroSlideshowSlides = document.querySelectorAll('.hero-slide');
+
+if (heroSlideshowSlides.length > 1) {
+  const prefersReducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+
+  let currentHeroSlide = 0;
+
+  // Ensure the first slide is visible initially
+  heroSlideshowSlides.forEach((slide, index) => {
+    slide.classList.toggle('active', index === 0);
+  });
+
+  // Rotate images every 6 seconds
+  if (!prefersReducedMotion) {
+    window.setInterval(() => {
+      // Pause rotation when the browser tab is not visible
+      if (document.hidden) return;
+
+      heroSlideshowSlides[currentHeroSlide].classList.remove('active');
+
+      currentHeroSlide =
+        (currentHeroSlide + 1) % heroSlideshowSlides.length;
+
+      heroSlideshowSlides[currentHeroSlide].classList.add('active');
+
+    }, 6000);
+  }
+}
+/* =========================================================
    INITIAL ROUTE
    ========================================================= */
+// Keep page navigation synchronized with browser history
+window.addEventListener('hashchange', () => {
+  const pageId = window.location.hash.slice(1);
+
+  if (validPages.includes(pageId)) {
+    goTo(pageId);
+  }
+});
+
 const initialPage = (window.location.hash || '').replace('#','');
 const validPages = SITE_CONTENT.nav.map(n=>n.id);
 goTo(validPages.includes(initialPage) ? initialPage : 'home');
